@@ -6,6 +6,14 @@
     </div>
     <div class="caja header-opciones">
         <div id="cronometro" class="cronometro">00:00</div>
+        <button id="btn-pausar-reanudar-header" class="btn-volumen" aria-label="Pausa/Reanudar">
+            <svg class="icono-pausa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+            <svg class="icono-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                <path d="M8 5v14l11-7z"/>
+            </svg>
+        </button>
         <button id="btn-volumen" class="btn-volumen" aria-label="Mute/Unmute">
             <!-- Icono de volumen alto -->
             <svg class="icono-volumen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -28,11 +36,8 @@
 <nav class="menu-desplegable" id="menu">
     <ul>
         <li><a href="#" id="btn-nivel" data-nivel="medio">Nivel: Medio</a></li>
-        <li><a href="#" id="btn-pausar-reanudar">Pausar</a></li>
         <li><a href="#">Nueva Partida</a></li>
-        <li><a href="#">Resolver</a></li>
         <li><a href="#">Imprimir</a></li>
-        <li><a href="#">Limpiar</a></li>
         <li><a href="#" id="btn-guardar">Guardar (0/8)</a></li>
         <li><a href="coleccion.html">Ver Colección</a></li>
     </ul>

@@ -13,7 +13,25 @@
 	<div id="header-container"></div>
 	<main>
 		<section class="seccion-juego">
-			<div id="sudoku-tablero" class="sudoku-tablero"></div>
+			<div class="juego-contenedor">
+				<div class="panel-tiempos">
+					<h3>Mejores Tiempos</h3>
+					<ol id="lista-tiempos">
+						<!-- Los tiempos se cargarán dinámicamente aquí -->
+					</ol>
+				</div>
+				<div id="sudoku-tablero" class="sudoku-tablero"></div>
+				<div class="panel-controles">
+					<div class="contador-errores">Errores: <span id="errores-texto">0</span></div>
+					<div class="botones-acciones">
+						<button id="btn-notas" class="btn-accion">Notas (Off)</button>
+						<button id="btn-deshacer" class="btn-accion">Deshacer</button>
+						<button id="btn-borrar" class="btn-accion">Borrar</button>
+						<button id="btn-resolver" class="btn-accion">Resolver</button>
+						<button id="btn-limpiar" class="btn-accion">Limpiar</button>
+					</div>
+				</div>
+			</div>
 		</section>
 	</main>
 	<aside>

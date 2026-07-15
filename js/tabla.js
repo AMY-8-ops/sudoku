@@ -2,9 +2,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const tablero = document.getElementById("sudoku-tablero");
 
     // Estado del juego
-    let sudoku = Array.from({length: 9}, () => Array(9).fill(0));
-    let celdasFijas = Array.from({length: 9}, () => Array(9).fill(false));
+    let sudoku = Array.from({ length: 9 }, () => Array(9).fill(0));
+    let celdasFijas = Array.from({ length: 9 }, () => Array(9).fill(false));
     let celdaSeleccionada = null; // Guardará el elemento del DOM
+    let modoNotas = false;
+    let notas = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []));
+    let erroresCometidos = 0;
+    let historial = [];
+    let resueltoConBoton = false;
+    let mejoresTiempos = JSON.parse(localStorage.getItem("mejoresTiemposSudoku")) || [];
 
     // Cronómetro y Pausa
     let tiempoSegundos = 0;
@@ -30,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function reproducirSonido(tipo) {
         if (juegoMuteado || typeof Tone === 'undefined') return;
         if (Tone.context.state !== 'running') Tone.start();
-        
+
         if (tipo === 'click' && synthClick) synthClick.triggerAttackRelease("C5", "32n");
         else if (tipo === 'ingreso' && synthIngreso) synthIngreso.triggerAttackRelease("E5", "16n");
         else if (tipo === 'error' && synthError) synthError.triggerAttackRelease("C3", "8n");
@@ -50,23 +56,33 @@ document.addEventListener("DOMContentLoaded", () => {
         sudoku = estado.sudoku;
         celdasFijas = estado.celdasFijas;
         tiempoSegundos = estado.tiempoSegundos || 0;
+        notas = estado.notas || Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []));
+        erroresCometidos = estado.erroresCometidos || 0;
+        historial = estado.historial || [];
         localStorage.removeItem("partidaEnCurso"); // Consumir
-        
+
         juegoPausado = true; // Empezar pausado al volver
         tablero.classList.add("tablero-pausado");
+        let errTxt = document.getElementById("errores-texto");
+        if (errTxt) errTxt.textContent = erroresCometidos;
         renderizarTablero();
         iniciarCronometro();
     } else {
         generarTableroNuevo();
         renderizarTablero();
     }
+    
+    renderizarTiempos();
 
     // Auto-guardar la partida si recargan o cambian de página (ej. ir a Colección)
     window.addEventListener("beforeunload", () => {
         const estado = {
             sudoku: sudoku,
             celdasFijas: celdasFijas,
-            tiempoSegundos: tiempoSegundos
+            tiempoSegundos: tiempoSegundos,
+            notas: notas,
+            erroresCometidos: erroresCometidos,
+            historial: historial
         };
         localStorage.setItem("partidaEnCurso", JSON.stringify(estado));
     });
@@ -94,6 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
         // Reiniciar tiempo y estado
         tiempoSegundos = 0;
         juegoPausado = false;
+        erroresCometidos = 0;
+        historial = [];
+        resueltoConBoton = false;
+        notas = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []));
+        let errTxt = document.getElementById("errores-texto");
+        if (errTxt) errTxt.textContent = "0";
         tablero.classList.remove("tablero-pausado");
         actualizarUICronometro();
         iniciarCronometro();
@@ -172,6 +194,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (sudoku[i][j] !== 0) {
                     celda.textContent = sudoku[i][j];
                     celda.classList.add("fija");
+                } else if (notas && notas[i][j] && notas[i][j].length > 0) {
+                    let gridHTML = '<div class="notas-grid">';
+                    for (let n = 1; n <= 9; n++) {
+                        if (notas[i][j].includes(n)) {
+                            gridHTML += `<div class="nota-item">${n}</div>`;
+                        } else {
+                            gridHTML += `<div class="nota-item"></div>`;
+                        }
+                    }
+                    gridHTML += '</div>';
+                    celda.innerHTML = gridHTML;
                 }
 
                 celda.addEventListener("click", () => seleccionarCelda(celda));
@@ -180,31 +213,44 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function actualizarResaltados() {
+        if (!celdaSeleccionada) return;
+        const todasLasCeldas = document.querySelectorAll(".celda");
+        todasLasCeldas.forEach(c => c.classList.remove("resaltada", "coincidente"));
+        
+        const filaSelec = celdaSeleccionada.dataset.fila;
+        const colSelec = celdaSeleccionada.dataset.col;
+        const valorSelec = sudoku[filaSelec][colSelec];
+
+        todasLasCeldas.forEach(c => {
+            if (c !== celdaSeleccionada) {
+                if (c.dataset.fila === filaSelec || c.dataset.col === colSelec) {
+                    c.classList.add("resaltada");
+                }
+                
+                let v = sudoku[c.dataset.fila][c.dataset.col];
+                if (valorSelec !== 0 && v === valorSelec) {
+                    c.classList.add("coincidente");
+                }
+            }
+        });
+    }
+
     function seleccionarCelda(celda) {
         if (juegoPausado) return; // Bloquear clics si está pausado
-        
+
         const todasLasCeldas = document.querySelectorAll(".celda");
         todasLasCeldas.forEach(c => {
-            c.classList.remove("seleccionada", "resaltada");
+            c.classList.remove("seleccionada");
         });
 
         celdaSeleccionada = celda;
         celda.classList.add("seleccionada");
         celda.classList.add("animar-click");
         setTimeout(() => celda.classList.remove("animar-click"), 150);
-        
+
         reproducirSonido('click');
-
-        const filaSelec = celda.dataset.fila;
-        const colSelec = celda.dataset.col;
-
-        todasLasCeldas.forEach(c => {
-            if (c !== celda) {
-                if (c.dataset.fila === filaSelec || c.dataset.col === colSelec) {
-                    c.classList.add("resaltada");
-                }
-            }
-        });
+        actualizarResaltados();
     }
 
     function actualizarUI() {
@@ -215,11 +261,27 @@ document.addEventListener("DOMContentLoaded", () => {
             if (sudoku[i][j] !== 0) {
                 celda.textContent = sudoku[i][j];
             } else {
-                celda.textContent = "";
+                if (notas[i][j] && notas[i][j].length > 0) {
+                    let gridHTML = '<div class="notas-grid">';
+                    for (let n = 1; n <= 9; n++) {
+                        if (notas[i][j].includes(n)) {
+                            gridHTML += `<div class="nota-item">${n}</div>`;
+                        } else {
+                            gridHTML += `<div class="nota-item"></div>`;
+                        }
+                    }
+                    gridHTML += '</div>';
+                    celda.innerHTML = gridHTML;
+                } else {
+                    celda.textContent = "";
+                }
             }
             // Validar para colorear errores (incluso en las pre-existentes no fijas)
             verificarCeldaUI(celda, i, j);
         });
+        if (celdaSeleccionada) {
+            actualizarResaltados();
+        }
     }
 
     function verificarCeldaUI(celda, i, j) {
@@ -302,59 +364,93 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (e.key >= "1" && e.key <= "9") {
             let valor = parseInt(e.key);
-            sudoku[i][j] = valor;
-            celdaSeleccionada.textContent = valor;
-            
-            // Verificar si el número introducido provoca error o no para el sonido
-            sudoku[i][j] = 0;
-            let esValido = validarFila(i, valor) && validarColumna(j, valor) && validarCuadrante(i, j, valor);
-            sudoku[i][j] = valor;
-            
-            if (esValido) {
-                reproducirSonido('ingreso');
+
+            if (modoNotas) {
+                let index = notas[i][j].indexOf(valor);
+                let added = false;
+                if (index !== -1) {
+                    notas[i][j].splice(index, 1);
+                } else {
+                    notas[i][j].push(valor);
+                    added = true;
+                }
+                historial.push({ tipo: 'nota', i: i, j: j, valor: valor, added: added });
+                reproducirSonido('click');
+                actualizarUI();
             } else {
-                reproducirSonido('error');
-            }
-            
-            verificarCeldaUI(celdaSeleccionada, i, j);
-            
-            // Verificación automática de victoria
-            let incompleto = false;
-            let errores = false;
-            for (let x = 0; x < 9; x++) {
-                for (let y = 0; y < 9; y++) {
-                    if (sudoku[x][y] === 0) incompleto = true;
-                    else {
-                        let v = sudoku[x][y];
-                        sudoku[x][y] = 0;
-                        if (!(validarFila(x, v) && validarColumna(y, v) && validarCuadrante(x, y, v))) {
-                            errores = true;
+                let valorAntiguo = sudoku[i][j];
+                sudoku[i][j] = valor;
+                historial.push({ tipo: 'ingreso', i: i, j: j, valorAntiguo: valorAntiguo, valorNuevo: valor });
+
+                // Verificar si el número introducido provoca error o no para el sonido
+                sudoku[i][j] = 0;
+                let esValido = validarFila(i, valor) && validarColumna(j, valor) && validarCuadrante(i, j, valor);
+                sudoku[i][j] = valor;
+
+                if (esValido) {
+                    reproducirSonido('ingreso');
+                } else {
+                    reproducirSonido('error');
+                    erroresCometidos++;
+                    let errTxt = document.getElementById("errores-texto");
+                    if (errTxt) errTxt.textContent = erroresCometidos;
+                }
+
+                actualizarUI();
+                verificarCeldaUI(celdaSeleccionada, i, j);
+
+                // Verificación automática de victoria
+                let incompleto = false;
+                let errores = false;
+                for (let x = 0; x < 9; x++) {
+                    for (let y = 0; y < 9; y++) {
+                        if (sudoku[x][y] === 0) incompleto = true;
+                        else {
+                            let v = sudoku[x][y];
+                            sudoku[x][y] = 0;
+                            if (!(validarFila(x, v) && validarColumna(y, v) && validarCuadrante(x, y, v))) {
+                                errores = true;
+                            }
+                            sudoku[x][y] = v;
                         }
-                        sudoku[x][y] = v;
                     }
                 }
-            }
-            if (!incompleto && !errores) {
-                juegoPausado = true;
-                reproducirSonido('victoria');
-                alert(`¡Felicidades! Has resuelto el Sudoku correctamente en ${document.getElementById('cronometro').textContent}.`);
-            }
-
-            // También tenemos que reverificar las otras celdas por si arreglamos un error de choque
-            const todasLasCeldas = document.querySelectorAll(".celda");
-            todasLasCeldas.forEach(c => {
-                let ci = c.dataset.fila;
-                let cj = c.dataset.col;
-                if (sudoku[ci][cj] !== 0) {
-                    verificarCeldaUI(c, ci, cj);
-                } else {
-                    c.classList.remove("error");
+                if (!incompleto && !errores) {
+                    juegoPausado = true;
+                    reproducirSonido('victoria');
+                    
+                    if (!resueltoConBoton) {
+                        mejoresTiempos.push(tiempoSegundos);
+                        mejoresTiempos.sort((a, b) => a - b);
+                        if (mejoresTiempos.length > 5) mejoresTiempos.pop();
+                        localStorage.setItem("mejoresTiemposSudoku", JSON.stringify(mejoresTiempos));
+                        renderizarTiempos();
+                    }
+                    
+                    alert(`¡Felicidades! Has resuelto el Sudoku correctamente en ${document.getElementById('cronometro').textContent}.`);
                 }
-            });
 
+                // También tenemos que reverificar las otras celdas por si arreglamos un error de choque
+                const todasLasCeldas = document.querySelectorAll(".celda");
+                todasLasCeldas.forEach(c => {
+                    let ci = c.dataset.fila;
+                    let cj = c.dataset.col;
+                    if (sudoku[ci][cj] !== 0) {
+                        verificarCeldaUI(c, ci, cj);
+                    } else {
+                        c.classList.remove("error");
+                    }
+                });
+            } // Cierra el else de modo normal
         } else if (e.key === "Backspace" || e.key === "Delete") {
-            sudoku[i][j] = 0;
-            celdaSeleccionada.textContent = "";
+            if (sudoku[i][j] !== 0) {
+                historial.push({ tipo: 'ingreso', i: i, j: j, valorAntiguo: sudoku[i][j], valorNuevo: 0 });
+                sudoku[i][j] = 0;
+            } else if (notas[i][j] && notas[i][j].length > 0) {
+                historial.push({ tipo: 'limpiar_notas', i: i, j: j, notasAnteriores: [...notas[i][j]] });
+                notas[i][j] = [];
+            }
+            actualizarUI();
             celdaSeleccionada.classList.remove("error");
 
             // Reverificamos las demás
@@ -371,16 +467,148 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // === Botones del Panel de Controles ===
+    const btnNotas = document.getElementById("btn-notas");
+    const btnDeshacer = document.getElementById("btn-deshacer");
+    const btnBorrar = document.getElementById("btn-borrar");
+    const btnResolver = document.getElementById("btn-resolver");
+    const btnLimpiar = document.getElementById("btn-limpiar");
+
+    if (btnNotas) {
+        btnNotas.addEventListener("click", () => {
+            modoNotas = !modoNotas;
+            if (modoNotas) {
+                btnNotas.classList.add("activo");
+                btnNotas.textContent = "Notas (On)";
+            } else {
+                btnNotas.classList.remove("activo");
+                btnNotas.textContent = "Notas (Off)";
+            }
+        });
+    }
+
+    if (btnDeshacer) {
+        btnDeshacer.addEventListener("click", () => {
+            if (juegoPausado) return;
+            if (historial.length === 0) return;
+
+            let lastAction = historial.pop();
+            let i = lastAction.i;
+            let j = lastAction.j;
+
+            if (lastAction.tipo === 'ingreso') {
+                sudoku[i][j] = lastAction.valorAntiguo;
+            } else if (lastAction.tipo === 'nota') {
+                if (lastAction.added) {
+                    let idx = notas[i][j].indexOf(lastAction.valor);
+                    if (idx !== -1) notas[i][j].splice(idx, 1);
+                } else {
+                    notas[i][j].push(lastAction.valor);
+                }
+            } else if (lastAction.tipo === 'limpiar_notas') {
+                notas[i][j] = lastAction.notasAnteriores;
+            }
+            actualizarUI();
+
+            const todasLasCeldas = document.querySelectorAll(".celda");
+            todasLasCeldas.forEach(c => {
+                let ci = c.dataset.fila;
+                let cj = c.dataset.col;
+                if (sudoku[ci][cj] !== 0) {
+                    verificarCeldaUI(c, ci, cj);
+                } else {
+                    c.classList.remove("error");
+                }
+            });
+        });
+    }
+
+    if (btnBorrar) {
+        btnBorrar.addEventListener("click", () => {
+            if (juegoPausado) return;
+            if (!celdaSeleccionada) return;
+
+            const i = celdaSeleccionada.dataset.fila;
+            const j = celdaSeleccionada.dataset.col;
+
+            if (celdasFijas[i][j]) return;
+
+            if (sudoku[i][j] !== 0) {
+                historial.push({ tipo: 'ingreso', i: i, j: j, valorAntiguo: sudoku[i][j], valorNuevo: 0 });
+                sudoku[i][j] = 0;
+            } else if (notas[i][j] && notas[i][j].length > 0) {
+                historial.push({ tipo: 'limpiar_notas', i: i, j: j, notasAnteriores: [...notas[i][j]] });
+                notas[i][j] = [];
+            }
+
+            actualizarUI();
+            celdaSeleccionada.classList.remove("error");
+
+            const todasLasCeldas = document.querySelectorAll(".celda");
+            todasLasCeldas.forEach(c => {
+                let ci = c.dataset.fila;
+                let cj = c.dataset.col;
+                if (sudoku[ci][cj] !== 0) {
+                    verificarCeldaUI(c, ci, cj);
+                } else {
+                    c.classList.remove("error");
+                }
+            });
+        });
+    }
+
+    if (btnResolver) {
+        btnResolver.addEventListener("click", () => {
+            if (juegoPausado) return;
+            resueltoConBoton = true;
+            for (let i = 0; i < 9; i++) {
+                for (let j = 0; j < 9; j++) {
+                    if (!celdasFijas[i][j]) sudoku[i][j] = 0;
+                }
+            }
+            let resuelto = resolverSudoku();
+            if (resuelto) {
+                actualizarUI();
+                const todasLasCeldas = document.querySelectorAll(".celda");
+                todasLasCeldas.forEach(c => c.classList.remove("seleccionada", "resaltada", "error"));
+                celdaSeleccionada = null;
+                juegoPausado = true;
+            } else {
+                alert("No tiene solución");
+            }
+        });
+    }
+
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener("click", () => {
+            for (let i = 0; i < 9; i++) {
+                for (let j = 0; j < 9; j++) {
+                    if (!celdasFijas[i][j]) {
+                        sudoku[i][j] = 0;
+                        notas[i][j] = [];
+                    }
+                }
+            }
+            erroresCometidos = 0;
+            let errTxt = document.getElementById("errores-texto");
+            if (errTxt) errTxt.textContent = "0";
+            historial = [];
+
+            actualizarUI();
+            const todasLasCeldas = document.querySelectorAll(".celda");
+            todasLasCeldas.forEach(c => c.classList.remove("seleccionada", "resaltada", "error"));
+            celdaSeleccionada = null;
+        });
+    }
+
     // Escuchar cuando el menú se renderiza para vincular los botones
     document.addEventListener("headerCargado", () => {
         actualizarUICronometro(); // Actualizar cronómetro al cargar el header
-        
+
         const links = document.querySelectorAll('.menu-desplegable a');
-        let btnResolver = null;
         let btnNuevaPartida = null;
         let btnPausarReanudar = null;
         let btnImprimir = null;
-        let btnLimpiar = null;
         const btnNivel = document.getElementById('btn-nivel');
         const btnVolumen = document.getElementById('btn-volumen');
 
@@ -394,6 +622,33 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
                         Tone.start();
                     }
+                }
+            });
+        }
+
+        const btnPausarReanudarHeader = document.getElementById('btn-pausar-reanudar-header');
+        if (btnPausarReanudarHeader) {
+            const iconoPausa = btnPausarReanudarHeader.querySelector('.icono-pausa');
+            const iconoPlay = btnPausarReanudarHeader.querySelector('.icono-play');
+            
+            // Estado inicial
+            if (juegoPausado) {
+                iconoPausa.style.display = 'none';
+                iconoPlay.style.display = 'block';
+            }
+            
+            btnPausarReanudarHeader.addEventListener("click", (e) => {
+                e.preventDefault();
+                juegoPausado = !juegoPausado;
+
+                if (juegoPausado) {
+                    iconoPausa.style.display = 'none';
+                    iconoPlay.style.display = 'block';
+                    tablero.classList.add("tablero-pausado");
+                } else {
+                    iconoPausa.style.display = 'block';
+                    iconoPlay.style.display = 'none';
+                    tablero.classList.remove("tablero-pausado");
                 }
             });
         }
@@ -417,48 +672,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         links.forEach(link => {
             const text = link.textContent.trim();
-            if (text === 'Resolver') btnResolver = link;
-            else if (text === 'Nueva Partida') btnNuevaPartida = link;
-            else if (text === 'Reanudar' || text === 'Pausar') btnPausarReanudar = link;
+            if (text === 'Nueva Partida') btnNuevaPartida = link;
             else if (text === 'Imprimir') btnImprimir = link;
-            else if (text === 'Limpiar') btnLimpiar = link;
         });
-
-        if (btnPausarReanudar) {
-            // Sincronizar el texto del botón con el estado inicial
-            btnPausarReanudar.textContent = juegoPausado ? "Reanudar" : "Pausar";
-        }
-
-        if (btnResolver) {
-            btnResolver.addEventListener("click", (e) => {
-                e.preventDefault(); // Evitar el scroll up del href="#"
-                
-                if (juegoPausado) return; // Ignorar petición si está pausado
-
-                // Limpiar la matriz antes de resolver eliminando los errores actuales del usuario
-                for (let i = 0; i < 9; i++) {
-                    for (let j = 0; j < 9; j++) {
-                        if (!celdasFijas[i][j]) {
-                            sudoku[i][j] = 0;
-                        }
-                    }
-                }
-
-                let resuelto = resolverSudoku();
-                if (resuelto) {
-                    actualizarUI();
-                    // Limpiar selecciones
-                    const todasLasCeldas = document.querySelectorAll(".celda");
-                    todasLasCeldas.forEach(c => c.classList.remove("seleccionada", "resaltada", "error"));
-                    celdaSeleccionada = null;
-                    
-                    // Detener tiempo si se resuelve automáticamente
-                    juegoPausado = true;
-                } else {
-                    alert("No tiene solución");
-                }
-            });
-        }
 
         if (btnNuevaPartida) {
             btnNuevaPartida.addEventListener("click", (e) => {
@@ -477,47 +693,10 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        if (btnPausarReanudar) {
-            btnPausarReanudar.addEventListener("click", (e) => {
-                e.preventDefault();
-                juegoPausado = !juegoPausado;
-                
-                if (juegoPausado) {
-                    btnPausarReanudar.textContent = "Reanudar";
-                    tablero.classList.add("tablero-pausado");
-                } else {
-                    btnPausarReanudar.textContent = "Pausar";
-                    tablero.classList.remove("tablero-pausado");
-                }
-                
-                const menu = document.getElementById('menu');
-                const btnHamburguesa = document.getElementById('hamburguesa');
-                if (menu) menu.classList.remove('activo');
-                if (btnHamburguesa) btnHamburguesa.classList.remove('activo');
-            });
-        }
-
         if (btnImprimir) {
             btnImprimir.addEventListener("click", (e) => {
                 e.preventDefault();
                 window.print();
-            });
-        }
-
-        if (btnLimpiar) {
-            btnLimpiar.addEventListener("click", (e) => {
-                e.preventDefault();
-                for (let i = 0; i < 9; i++) {
-                    for (let j = 0; j < 9; j++) {
-                        if (!celdasFijas[i][j]) {
-                            sudoku[i][j] = 0;
-                        }
-                    }
-                }
-                actualizarUI();
-                const todasLasCeldas = document.querySelectorAll(".celda");
-                todasLasCeldas.forEach(c => c.classList.remove("seleccionada", "resaltada", "error"));
-                celdaSeleccionada = null;
             });
         }
 
@@ -554,5 +733,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!btn) return;
         let guardados = JSON.parse(localStorage.getItem('sudokusGuardados') || '[]');
         btn.textContent = `Guardar (${guardados.length}/8)`;
+    }
+
+    function renderizarTiempos() {
+        const lista = document.getElementById("lista-tiempos");
+        if (!lista) return;
+        lista.innerHTML = "";
+        if (mejoresTiempos.length === 0) {
+            lista.innerHTML = "<li>Aún no hay récords</li>";
+            return;
+        }
+        mejoresTiempos.forEach((t, i) => {
+            let m = Math.floor(t / 60).toString().padStart(2, '0');
+            let s = (t % 60).toString().padStart(2, '0');
+            lista.innerHTML += `<li><span class="puesto">#${i + 1}</span> <span>${m}:${s}</span></li>`;
+        });
     }
 });
