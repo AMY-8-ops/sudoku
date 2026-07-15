@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Colección de Sudokus</title>
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+	<link rel="stylesheet" type="text/css" href="css/tabla.css">
+	<style>
+		.coleccion-container {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 3rem;
+			padding: 2rem;
+			width: 100%;
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+		
+		.sudoku-wrapper {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1rem;
+		}
+
+		.sudoku-wrapper h2 {
+			color: #fff;
+			font-family: "Jersey M54", "Calibri", sans-serif;
+			letter-spacing: 2px;
+		}
+
+		.botones-accion {
+			display: flex;
+			justify-content: center;
+			gap: 1rem;
+			padding: 2rem;
+			flex-wrap: wrap;
+		}
+		
+		.btn-accion {
+			background-color: #F5C227;
+			color: #1E1E47;
+			border: none;
+			padding: 10px 20px;
+			font-size: 1.2rem;
+			font-family: "Calibri Light", sans-serif;
+			font-weight: bold;
+			cursor: pointer;
+			border-radius: 4px;
+			transition: transform 0.2s;
+			text-decoration: none;
+		}
+
+		.btn-accion:hover {
+			transform: scale(1.05);
+		}
+
+		.mensaje-vacio {
+			color: #fff;
+			text-align: center;
+			font-size: 1.5rem;
+			font-family: "Calibri Light", sans-serif;
+			margin-top: 3rem;
+		}
+
+		/* Estilos específicos para imprimir múltiples tableros sin romperse */
+		@media print {
+			body {
+				background-color: #fff !important;
+			}
+			
+			.botones-accion, .header-fila {
+				display: none !important;
+			}
+			
+			.coleccion-container {
+				display: grid;
+				grid-template-columns: 1fr 1fr; /* 2 sudokus por fila en papel para aprovechar el espacio */
+				gap: 2rem;
+				padding: 0;
+			}
+			
+			.sudoku-wrapper {
+				page-break-inside: avoid; /* Crucial: Evitar que un tablero de sudoku se divida en dos hojas */
+				margin-bottom: 2rem;
+			}
+			
+			.sudoku-wrapper h2 {
+				color: #000 !important;
+			}
+			
+			/* Hacemos que los tableros impresos sean un poco más pequeños para caber 2 por fila cómodamente */
+			.sudoku-tablero {
+				max-width: 350px !important;
+			}
+			
+			.celda {
+				font-size: 1.2rem !important;
+			}
+		}
+	</style>
+</head>
+<body>
+	<header class="header-fila">
+		<div class="caja header-titulo">
+			<a href="index.html">
+				<h1>COLECCIÓN SUDOKU</h1>
+			</a>
+		</div>
+	</header>
+
+	<main>
+		<div class="botones-accion">
+			<a href="index.html" class="btn-accion">Volver al Juego</a>
+			<button id="btn-imprimir-coleccion" class="btn-accion">Imprimir Todos</button>
+			<button id="btn-borrar-coleccion" class="btn-accion" style="background-color: #E63946; color: #fff;">Vaciar Carpeta</button>
+		</div>
+
+		<div id="coleccion-vacia" class="mensaje-vacio" style="display: none;">
+			No tienes ningún Sudoku guardado aún en tu carpeta. <br><br>
+			Vuelve al juego, genera una partida nueva y presiona "Guardar".
+		</div>
+
+		<div id="coleccion-container" class="coleccion-container">
+			<!-- JS inyectará los sudokus guardados aquí -->
+		</div>
+	</main>
+
+	<script src="js/coleccion.js"></script>
+</body>
+</html>

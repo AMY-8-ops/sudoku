@@ -1,0 +1,136 @@
+/* =============================================
+   ESTILOS DE LA TABLA DEL SUDOKU
+=============================================== */
+
+.seccion-juego {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.sudoku-tablero {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 1px; /* Para que se vean las líneas internas más finas */
+  background-color: #111133; /* Color de las líneas de la cuadrícula */
+  border: 3px solid #F5C227; /* Borde exterior amarillo del tablero */
+  border-radius: 4px;
+  width: 90vw;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.celda {
+  background-color: #27275B; /* Color base de los cuadros */
+  color: #fff;
+  font-family: "Calibri Light", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s ease;
+  user-select: none;
+}
+
+/* Bordes gruesos para separar los cuadrantes de 3x3 */
+.celda.borde-derecha {
+  border-right: 2px solid #F5C227;
+}
+
+.celda.borde-abajo {
+  border-bottom: 2px solid #F5C227;
+}
+
+/* Hover de celda normal */
+.celda:hover {
+  background-color: #3E3E7A;
+}
+
+/* Celda seleccionada (la que se hizo click) */
+.celda.seleccionada {
+  background-color: #B44BA8 !important; /* Mismo color del header */
+  color: #fff;
+}
+
+/* Resaltado de la línea vertical y horizontal de la celda seleccionada */
+.celda.resaltada {
+  background-color: #3E3E7A; /* Un color un poco más oscuro/claro que el base */
+}
+
+/* Cuadros que ya tienen los números (fijos desde el principio) */
+.celda.fija {
+  color: #F5C227; /* Número en amarillo */
+}
+
+/* Celda con error */
+.celda.error {
+  background-color: #E63946 !important; /* Rojo oscuro para errores */
+  color: #fff;
+}
+
+/* Animación sutil al hacer click (feedback visual) */
+.celda.animar-click {
+  transform: scale(0.9);
+}
+
+/* Efecto anti-trampas al pausar */
+.tablero-pausado {
+  filter: blur(10px);
+  pointer-events: none;
+  transition: filter 0.3s ease;
+}
+
+/* =============================================
+   ESTILOS PARA IMPRIMIR
+=============================================== */
+@media print {
+  /* Ocultar la cabecera y el menú */
+  #header-container,
+  .menu-desplegable,
+  .btn-volumen {
+    display: none !important;
+  }
+  
+  /* Ajustar los fondos a blanco para no gastar tinta */
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+  
+  .seccion-juego {
+    padding: 0;
+  }
+  
+  .sudoku-tablero {
+    border: 3px solid #000 !important;
+    box-shadow: none !important;
+    width: 100%;
+    max-width: 600px;
+    background-color: #000 !important; /* Las líneas internas serán negras */
+  }
+  
+  .celda {
+    background-color: #fff !important;
+    color: #000 !important;
+  }
+  
+  /* Diferenciar los números fijos en el papel */
+  .celda.fija {
+    font-weight: 900;
+    background-color: #e5e5e5 !important;
+  }
+  
+  .celda.borde-derecha {
+    border-right: 2px solid #000 !important;
+  }
+  
+  .celda.borde-abajo {
+    border-bottom: 2px solid #000 !important;
+  }
+}
