@@ -322,51 +322,6 @@ const SudokuEventos = (() => {
             });
         }
 
-        // Verificar
-        const btnVerificar = document.getElementById('btn-verificar');
-        if (btnVerificar) {
-            btnVerificar.addEventListener('click', () => {
-                if (SudokuEstado.isPausado()) return;
-
-                const sudoku      = SudokuEstado.getSudoku();
-                const celdasFijas = SudokuEstado.getCeldasFijas();
-
-                // 1. ¿Hay celdas vacías?
-                let hayVacias = false;
-                for (let i = 0; i < 9; i++) {
-                    for (let j = 0; j < 9; j++) {
-                        if (!celdasFijas[i][j] && sudoku[i][j] === 0) {
-                            hayVacias = true;
-                            break;
-                        }
-                    }
-                    if (hayVacias) break;
-                }
-
-                if (hayVacias) {
-                    mostrarToast('incompleta', '⚠️', '¡El tablero está incompleto!');
-                    return;
-                }
-
-                // 2. ¿Hay errores (celdas con conflicto)?
-                SudokuUI.reverificarTodasLasCeldas();
-                const celdaConError = document.querySelector('.celda.error');
-
-                if (celdaConError) {
-                    // Agitar el tablero para llamar la atención
-                    const tablero = document.getElementById('sudoku-tablero');
-                    if (tablero) {
-                        tablero.classList.add('tablero-shake');
-                        setTimeout(() => tablero.classList.remove('tablero-shake'), 500);
-                    }
-                    mostrarToast('error', '❌', '¡Hay errores en el tablero!');
-                    return;
-                }
-
-                // 3. Tablero completo y sin errores → ¡Victoria!
-                manejarVictoria();
-            });
-        }
     }
 
     // ─── Botones del header (cargados dinámicamente) ──────────────────────────
@@ -485,45 +440,6 @@ const SudokuEventos = (() => {
         });
     }
 
-    // ─── Helper: Toast de verificación ────────────────────────────────────────
-
-    let _toastTimer = null; // prevenir solapamiento de toasts
-
-    /**
-     * Muestra brevemente un toast con el resultado de verificar.
-     * @param {'exito'|'error'|'incompleta'} tipo  — clase CSS de color
-     * @param {string} icono  — emoji
-     * @param {string} texto  — mensaje a mostrar
-     */
-    function mostrarToast(tipo, icono, texto) {
-        const el      = document.getElementById('notif-verificar');
-        const elIcono = document.getElementById('notif-icono');
-        const elTexto = document.getElementById('notif-texto');
-        if (!el) return;
-
-        // Limpiar timer anterior si había un toast visible
-        if (_toastTimer) {
-            clearTimeout(_toastTimer);
-            _toastTimer = null;
-            el.classList.add('notif-oculta');
-            el.classList.remove('notif-exito', 'notif-error', 'notif-incompleta', 'notif-saliendo');
-        }
-
-        // Configurar contenido y tipo
-        if (elIcono) elIcono.textContent = icono;
-        if (elTexto) elTexto.textContent = texto;
-        el.className = `notif-verificar notif-${tipo}`;  // muestra + anima entrada
-
-        // Auto-ocultar con animación de salida
-        _toastTimer = setTimeout(() => {
-            el.classList.add('notif-saliendo');
-            setTimeout(() => {
-                el.classList.add('notif-oculta');
-                el.classList.remove('notif-saliendo');
-                _toastTimer = null;
-            }, 320);
-        }, 2800);
-    }
 
     // ─── Exposición pública ───────────────────────────────────────────────────
     return {
