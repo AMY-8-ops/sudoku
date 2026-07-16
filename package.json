@@ -1,0 +1,19 @@
+{
+  "name": "sudoku",
+  "version": "1.0.0",
+  "description": "Juego de Sudoku",
+  "main": "electron.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . Sudoku --platform=win32 --arch=x64 --out=dist --overwrite --asar",
+    "build-linux": "electron-packager . Sudoku --platform=linux --arch=x64 --out=dist --overwrite --asar"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.0.0",
+    "electron-packager": "^17.1.2"
+  }
+}

@@ -29,6 +29,8 @@
 						<button id="btn-borrar" class="btn-accion">Borrar</button>
 						<button id="btn-resolver" class="btn-accion">Resolver</button>
 						<button id="btn-limpiar" class="btn-accion">Limpiar</button>
+						<hr class="separador-panel">
+						<button id="btn-verificar" class="btn-accion btn-verificar">✔ Verificar</button>
 					</div>
 				</div>
 			</div>
@@ -40,10 +42,45 @@
 	<footer>
 
 	</footer>
+
+	<!-- ===== MODAL DE VICTORIA ===== -->
+	<div id="modal-victoria" class="modal-overlay modal-oculto" role="dialog" aria-modal="true" aria-labelledby="modal-victoria-titulo">
+		<div class="modal-contenido">
+			<div class="modal-confeti" id="modal-confeti"></div>
+			<div class="modal-trofeo">🏆</div>
+			<h2 id="modal-victoria-titulo" class="modal-titulo">¡Felicitaciones!</h2>
+			<p class="modal-subtitulo">¡Completaste el Sudoku!</p>
+			<div class="modal-tiempo-contenedor">
+				<span class="modal-tiempo-etiqueta">Tu tiempo</span>
+				<span class="modal-tiempo-valor" id="modal-tiempo-final">00:00</span>
+			</div>
+			<div class="modal-record" id="modal-record" style="display:none;">
+				<span class="modal-record-icono">⭐</span>
+				<span class="modal-record-texto" id="modal-record-texto">¡Nuevo récord!</span>
+			</div>
+			<button id="btn-modal-aceptar" class="modal-btn-aceptar">Nueva Partida</button>
+		</div>
+	</div>
+
+	<!-- Toast de resultado de verificación -->
+	<div id="notif-verificar" class="notif-verificar notif-oculta" role="alert" aria-live="polite">
+		<span id="notif-icono" class="notif-icono"></span>
+		<span id="notif-texto" class="notif-texto"></span>
+	</div>
+
 	<!-- Tone.js (Librería de Audio Web) -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+	<!-- Includes del header/footer -->
 	<script src="js/includes.js"></script>
 	<script src="js/main.js"></script>
+
+	<!-- Módulos del juego (orden de dependencias) -->
+	<script src="js/sudoku-estado.js"></script>
+	<script src="js/sudoku-logica.js"></script>
+	<script src="js/sudoku-audio.js"></script>
+	<script src="js/sudoku-ui.js"></script>
+	<script src="js/sudoku-eventos.js"></script>
 	<script src="js/tabla.js"></script>
 </body>
 

@@ -13,9 +13,12 @@
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
-  gap: 1px; /* Para que se vean las líneas internas más finas */
-  background-color: #111133; /* Color de las líneas de la cuadrícula */
-  border: 3px solid #F5C227; /* Borde exterior amarillo del tablero */
+  gap: 1px;
+  /* Para que se vean las líneas internas más finas */
+  background-color: #111133;
+  /* Color de las líneas de la cuadrícula */
+  border: 3px solid #F5C227;
+  /* Borde exterior amarillo del tablero */
   border-radius: 4px;
   width: 90vw;
   max-width: 500px;
@@ -25,7 +28,8 @@
 }
 
 .celda {
-  background-color: #27275B; /* Color base de los cuadros */
+  background-color: #27275B;
+  /* Color base de los cuadros */
   color: #fff;
   font-family: "Calibri Light", Tahoma, Geneva, Verdana, sans-serif;
   font-size: 1.5rem;
@@ -54,13 +58,15 @@
 
 /* Celda seleccionada (la que se hizo click) */
 .celda.seleccionada {
-  background-color: #B44BA8 !important; /* Mismo color del header */
+  background-color: #B44BA8 !important;
+  /* Mismo color del header */
   color: #fff;
 }
 
 /* Resaltado de la línea vertical y horizontal de la celda seleccionada */
 .celda.resaltada {
-  background-color: #3E3E7A; /* Un color un poco más oscuro/claro que el base */
+  background-color: #3E3E7A;
+  /* Un color un poco más oscuro/claro que el base */
 }
 
 /* Resaltar otros números iguales en todo el tablero */
@@ -71,12 +77,14 @@
 
 /* Cuadros que ya tienen los números (fijos desde el principio) */
 .celda.fija {
-  color: #F5C227; /* Número en amarillo */
+  color: #F5C227;
+  /* Número en amarillo */
 }
 
 /* Celda con error */
 .celda.error {
-  background-color: #E63946 !important; /* Rojo oscuro para errores */
+  background-color: #E63946 !important;
+  /* Rojo oscuro para errores */
   color: #fff;
 }
 
@@ -92,50 +100,68 @@
   transition: filter 0.3s ease;
 }
 
+/* Animación shake al verificar con errores */
+.tablero-shake {
+  animation: tablero-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes tablero-shake {
+  0%,  100% { transform: translateX(0); }
+  15%        { transform: translateX(-6px) rotate(-0.5deg); }
+  30%        { transform: translateX(6px)  rotate(0.5deg); }
+  45%        { transform: translateX(-5px) rotate(-0.3deg); }
+  60%        { transform: translateX(5px)  rotate(0.3deg); }
+  75%        { transform: translateX(-3px); }
+  90%        { transform: translateX(3px); }
+}
+
+
 /* =============================================
    ESTILOS PARA IMPRIMIR
 =============================================== */
 @media print {
+
   /* Ocultar la cabecera y el menú */
   #header-container,
   .menu-desplegable,
   .btn-volumen {
     display: none !important;
   }
-  
+
   /* Ajustar los fondos a blanco para no gastar tinta */
   body {
     background: #fff !important;
     color: #000;
   }
-  
+
   .seccion-juego {
     padding: 0;
   }
-  
+
   .sudoku-tablero {
     border: 3px solid #000 !important;
     box-shadow: none !important;
     width: 100%;
     max-width: 600px;
-    background-color: #000 !important; /* Las líneas internas serán negras */
+    background-color: #000 !important;
+    /* Las líneas internas serán negras */
   }
-  
+
   .celda {
     background-color: #fff !important;
     color: #000 !important;
   }
-  
+
   /* Diferenciar los números fijos en el papel */
   .celda.fija {
     font-weight: 900;
     background-color: #e5e5e5 !important;
   }
-  
+
   .celda.borde-derecha {
     border-right: 2px solid #000 !important;
   }
-  
+
   .celda.borde-abajo {
     border-bottom: 2px solid #000 !important;
   }
@@ -214,6 +240,119 @@
   box-shadow: 0 0 10px rgba(180, 75, 168, 0.8);
 }
 
+/* Separador visual entre botones normales y Verificar */
+.separador-panel {
+  border: none;
+  border-top: 1px solid rgba(245, 194, 39, 0.25);
+  margin: 2px 0;
+}
+
+/* Botón Verificar — acento verde esmeralda */
+.btn-accion.btn-verificar {
+  background: linear-gradient(135deg, #0d3d2e 0%, #1a5c44 100%);
+  border-color: #2ECC71;
+  color: #2ECC71;
+  font-weight: bold;
+  letter-spacing: 2px;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.2);
+  transition: all 0.25s ease;
+}
+
+.btn-accion.btn-verificar:hover {
+  background: linear-gradient(135deg, #1a5c44 0%, #27ae60 100%);
+  border-color: #2ECC71;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(46, 204, 113, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-accion.btn-verificar:active {
+  transform: scale(0.97);
+}
+
+/* =============================================
+   TOAST DE VERIFICACIÓN
+=============================================== */
+.notif-verificar {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 12px;
+  font-family: "Calibri Light", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  z-index: 10000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  animation: notif-slide-in 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  white-space: nowrap;
+}
+
+/* Colores según resultado */
+.notif-verificar.notif-exito {
+  background: rgba(20, 60, 35, 0.95);
+  border: 1.5px solid #2ECC71;
+  color: #2ECC71;
+  box-shadow: 0 8px 32px rgba(46, 204, 113, 0.35);
+}
+
+.notif-verificar.notif-error {
+  background: rgba(60, 15, 15, 0.95);
+  border: 1.5px solid #E63946;
+  color: #ff6b74;
+  box-shadow: 0 8px 32px rgba(230, 57, 70, 0.35);
+}
+
+.notif-verificar.notif-incompleta {
+  background: rgba(50, 40, 10, 0.95);
+  border: 1.5px solid #F5C227;
+  color: #F5C227;
+  box-shadow: 0 8px 32px rgba(245, 194, 39, 0.35);
+}
+
+/* Estado oculto (sin display:none para que animen bien) */
+.notif-verificar.notif-oculta {
+  display: none;
+}
+
+.notif-icono {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+@keyframes notif-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes notif-slide-out {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px) scale(0.9);
+  }
+}
+
+.notif-verificar.notif-saliendo {
+  animation: notif-slide-out 0.3s ease both;
+}
+
+
 /* Modo Notas Grid */
 .notas-grid {
   display: grid;
@@ -279,4 +418,289 @@
 #lista-tiempos li span.puesto {
   color: #B44BA8;
   font-weight: bold;
+}
+
+/* =============================================
+   MODAL DE VICTORIA
+=============================================== */
+
+/* Fondo oscuro semitransparente — OCULTO por defecto */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 30, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(6px);
+}
+
+/* Solo visible cuando se añade esta clase */
+.modal-overlay.modal-visible {
+  display: flex;
+  animation: modal-fade-in 0.35s ease both;
+}
+
+/* Clase para ocultarlo explícitamente (estado inicial) */
+.modal-overlay.modal-oculto {
+  display: none;
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Caja central del modal */
+.modal-contenido {
+  position: relative;
+  background: linear-gradient(145deg, #1E1E47 0%, #27275B 60%, #1a1a3a 100%);
+  border: 2px solid #F5C227;
+  border-radius: 18px;
+  box-shadow:
+    0 0 40px rgba(245, 194, 39, 0.4),
+    0 0 80px rgba(180, 75, 168, 0.25),
+    0 20px 60px rgba(0, 0, 0, 0.6);
+  padding: 2.5rem 2.5rem 2rem;
+  max-width: 400px;
+  width: 90vw;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Animación de la caja solo cuando el modal es visible */
+.modal-visible .modal-contenido {
+  animation: modal-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes modal-slide-in {
+  from {
+    transform: translateY(60px) scale(0.85);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+
+/* Contenedor del confeti (partículas CSS) */
+.modal-confeti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confeti-pieza {
+  position: absolute;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confeti-caer linear both;
+}
+
+@keyframes confeti-caer {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(420px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Trofeo */
+.modal-trofeo {
+  font-size: 4rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  filter: drop-shadow(0 0 12px rgba(245, 194, 39, 0.7));
+}
+
+.modal-visible .modal-trofeo {
+  animation: trofeo-bounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+}
+
+@keyframes trofeo-bounce {
+  from {
+    transform: scale(0) rotate(-20deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Título */
+.modal-titulo {
+  font-family: "Jersey M54", "Calibri", sans-serif;
+  font-size: 2.2rem;
+  color: #F5C227;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(245, 194, 39, 0.5);
+  margin-bottom: 0.25rem;
+}
+
+.modal-visible .modal-titulo {
+  animation: modal-texto-in 0.5s ease 0.4s both;
+}
+
+/* Subtítulo */
+.modal-subtitulo {
+  font-family: "Calibri Light", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 1.5rem;
+}
+
+.modal-visible .modal-subtitulo {
+  animation: modal-texto-in 0.5s ease 0.5s both;
+}
+
+@keyframes modal-texto-in {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Contenedor del tiempo */
+.modal-tiempo-contenedor {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(245, 194, 39, 0.4);
+  border-radius: 10px;
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin-bottom: 1rem;
+}
+
+.modal-visible .modal-tiempo-contenedor {
+  animation: modal-texto-in 0.5s ease 0.6s both;
+}
+
+.modal-tiempo-etiqueta {
+  font-family: "Calibri Light", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.modal-tiempo-valor {
+  font-family: "Jersey M54", "Calibri", sans-serif;
+  font-size: 3rem;
+  color: #F5C227;
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(245, 194, 39, 0.6);
+  line-height: 1;
+}
+
+/* Banda de nuevo récord */
+.modal-record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(90deg, rgba(180, 75, 168, 0.2), rgba(180, 75, 168, 0.5), rgba(180, 75, 168, 0.2));
+  border: 1px solid #B44BA8;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  animation: modal-record-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes modal-record-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(180, 75, 168, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(180, 75, 168, 0.8);
+  }
+}
+
+.modal-record-icono {
+  font-size: 1.3rem;
+  animation: estrella-girar 2s linear infinite;
+}
+
+@keyframes estrella-girar {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.2);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.modal-record-texto {
+  font-family: "Jersey M54", "Calibri", sans-serif;
+  font-size: 1rem;
+  color: #B44BA8;
+  letter-spacing: 1px;
+}
+
+/* Botón de aceptar / nueva partida */
+.modal-btn-aceptar {
+  background: linear-gradient(135deg, #B44BA8, #8B2D85);
+  color: #fff;
+  border: 2px solid #F5C227;
+  border-radius: 8px;
+  padding: 0.8rem 2.5rem;
+  font-family: "Jersey M54", "Calibri", sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 0 15px rgba(180, 75, 168, 0.5);
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+
+.modal-visible .modal-btn-aceptar {
+  animation: modal-texto-in 0.5s ease 0.8s both;
+}
+
+.modal-btn-aceptar:hover {
+  background: linear-gradient(135deg, #F5C227, #d4a21a);
+  color: #1E1E47;
+  border-color: #F5C227;
+  box-shadow: 0 0 25px rgba(245, 194, 39, 0.6);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.modal-btn-aceptar:active {
+  transform: scale(0.97);
 }
